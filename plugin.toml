@@ -1,0 +1,64 @@
+schema = "animus.plugin.v1"
+name = "animus-subject-zenodo-records"
+version = "0.1.0"
+plugin_kind = "subject_backend"
+description = "Zenodo records subject backend plugin for Animus"
+protocol = "stdio"
+
+[binary]
+default = "animus-subject-zenodo-records"
+
+[capabilities]
+streaming = false
+progress = false
+cancellation = false
+methods = [
+  "subject/list",
+  "subject/get",
+  "subject/schema",
+  "zenodo.record/list",
+  "zenodo.record/get",
+  "zenodo.record/schema",
+  "health/check",
+]
+subject_kinds = ["zenodo.record"]
+
+[[env]]
+key = "ZENODO_API_URL"
+description = "Optional Zenodo API base URL. Defaults to https://zenodo.org/api."
+required = false
+
+[[env]]
+key = "ZENODO_WEB_URL"
+description = "Optional Zenodo web base URL. Defaults to https://zenodo.org."
+required = false
+
+[[env]]
+key = "ZENODO_QUERY"
+description = "Optional Zenodo search query. Defaults to open science."
+required = false
+
+[[env]]
+key = "ZENODO_SORT"
+description = "Optional Zenodo sort order. Defaults to mostrecent."
+required = false
+
+[[env]]
+key = "ZENODO_LIMIT"
+description = "Optional maximum record count from 1 to 100. Defaults to 10."
+required = false
+
+[[env]]
+key = "ZENODO_RESOURCE_TYPE"
+description = "Optional local resource type filter such as dataset, publication, or software."
+required = false
+
+[[env]]
+key = "ZENODO_LICENSE"
+description = "Optional local license id filter such as cc-by-4.0."
+required = false
+
+[[env]]
+key = "ZENODO_LOCAL_QUERY"
+description = "Optional local text query applied after fetch."
+required = false
