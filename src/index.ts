@@ -333,12 +333,23 @@ function listLimit(params: SubjectListParams, fallback: number): number {
   return Math.min(Math.trunc(value), fallback);
 }
 
-function listRecordsUrl(config: Config): URL {
+function listRecordsUrl(config: Config, page?: string): URL {
   const url = new URL(`${config.apiUrl}/records`);
   url.searchParams.set("q", config.query);
   url.searchParams.set("size", String(config.limit));
   url.searchParams.set("sort", config.sort);
+  if (page) url.searchParams.set("page", page);
   return url;
+}
+
+function pageFromNext(next: string | null | undefined): string | null {
+  if (!next) return null;
+  try {
+    return new URL(next).searchParams.get("page");
+  } catch {
+    const match = /[?&]page=(\d+)/.exec(next);
+    return match?.[1] ?? null;
+  }
 }
 
 function recordDetailsUrl(config: Pick<Config, "apiUrl">, id: string | number): URL {
@@ -358,8 +369,8 @@ class ZenodoClient {
     return JSON.parse(text) as T;
   }
 
-  async list(): Promise<ZenodoSearchResponse> {
-    return this.requestJson<ZenodoSearchResponse>(listRecordsUrl(this.config));
+  async list(page?: string): Promise<ZenodoSearchResponse> {
+    return this.requestJson<ZenodoSearchResponse>(listRecordsUrl(this.config, page));
   }
 
   async get(id: string | number): Promise<ZenodoRecord> {
@@ -382,11 +393,12 @@ function buildBackend(): SubjectBackend {
     async list(params) {
       const { client, config } = runtime();
       const limit = listLimit(params, config.limit);
-      const response = await client.list();
+      const page = params.cursor && /^\d+$/.test(params.cursor) ? params.cursor : undefined;
+      const response = await client.list(page);
       const records = (response.hits?.hits ?? []).filter((record) => matchesFilters(config, record, params)).slice(0, limit);
       return {
         subjects: records.map((record) => subjectFromRecord(config, record)),
-        next_cursor: response.links?.next ?? null,
+        next_cursor: pageFromNext(response.links?.next),
         fetched_at: new Date().toISOString(),
       };
     },
